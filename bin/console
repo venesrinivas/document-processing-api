@@ -1,0 +1,81 @@
+#!/usr/bin/env php
+<?php
+
+if (!is_file(dirname(__DIR__).'/vendor/autoload.php')) {
+    throw new RuntimeException('Unable to find the Composer autoloader.');
+}
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+// Load environment variables
+$dotenv = dirname(__DIR__) . '/.env.local';
+if (file_exists($dotenv)) {
+    $lines = file($dotenv, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        if (strpos($line, '=') !== false && strpos($line, '#') !== 0) {
+            [$key, $value] = explode('=', $line, 2);
+            $_ENV[trim($key)] = trim($value);
+        }
+    }
+}
+
+// Parse command line arguments
+$command = $argv[1] ?? 'help';
+
+switch ($command) {
+    case 'help':
+    case '':
+        echo <<<HELP
+Document Processing API Console
+
+Usage:
+  php bin/console [command]
+
+Available commands:
+  help                          Display this help message
+  cache:clear                   Clear application cache
+  routes                        Show all routes
+  version                       Show version info
+
+HELP;
+        break;
+
+    case 'cache:clear':
+        $cacheDir = dirname(__DIR__) . '/var/cache';
+        if (is_dir($cacheDir)) {
+            array_map('unlink', glob("$cacheDir/*.*"));
+            rmdir($cacheDir);
+        }
+        mkdir($cacheDir, 0755, true);
+        echo "✓ Cache cleared\n";
+        break;
+
+    case 'routes':
+        echo <<<ROUTES
+Available Routes:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  GET    /                      Welcome page
+  GET    /documents             Dashboard (list)
+  GET    /documents/{id}        View document
+  POST   /api/documents/upload  Upload document
+  GET    /api/documents         Search documents
+  GET    /api/documents/{id}    Get document
+  POST   /api/documents/{id}/process  Process document
+  DELETE /api/documents/{id}    Delete document
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Server: http://localhost:8000
+ROUTES;
+        break;
+
+    case 'version':
+        echo "Document Processing API v1.0.0\n";
+        echo "PHP " . phpversion() . "\n";
+        break;
+
+    default:
+        echo "Error: Command not found: $command\n";
+        echo "Type 'php bin/console help' for available commands.\n";
+        exit(1);
+}
+

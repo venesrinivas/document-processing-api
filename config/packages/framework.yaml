@@ -1,0 +1,87 @@
+# Framework Configuration
+
+framework:
+  secret: '%env(APP_SECRET)%'
+  http_method_override: true
+  php_errors:
+    log: true
+
+  # Messenger configuration
+  messenger:
+    transports:
+      async: 'sync://'
+    routing:
+      'App\Message\ProcessDocumentMessage': async
+
+  # Session configuration
+  session:
+    storage_factory_id: session.storage.factory.native
+    handler_id: null
+    cookie_secure: auto
+    cookie_httponly: true
+    cookie_samesite: lax
+    gc_probability: 0
+
+  # Form configuration
+  form:
+    enabled: true
+
+  # CSRF protection
+  csrf_protection:
+    enabled: true
+
+  # Request format negotiation
+  request:
+    formats:
+      json: ['application/json']
+
+  # HTTP Cache
+  http_cache: false
+
+doctrine:
+  dbal:
+    url: '%env(resolve:DATABASE_URL)%'
+    driver: 'pdo_mysql'
+    server_version: '8.0'
+    charset: utf8mb4
+    default_table_options:
+      charset: utf8mb4
+      collation: utf8mb4_unicode_ci
+
+  orm:
+    auto_generate_proxy_classes: true
+    proxy_dir: '%kernel.cache_dir%/doctrine/orm/Proxies'
+    proxy_namespace: 'App\Proxies'
+    naming_strategy: 'doctrine.orm.naming_strategy.underscore_number_aware'
+    auto_mapping: true
+    mappings:
+      App:
+        is_bundle: false
+        type: 'attribute'
+        dir: '%kernel.project_dir%/src/Entity'
+        prefix: 'App\Entity'
+        alias: 'App'
+
+twig:
+  default_path: '%kernel.project_dir%/templates'
+  debug: '%kernel.debug%'
+  strict_variables: '%kernel.debug%'
+  exception_controller: null
+
+monolog:
+  handlers:
+    main:
+      type: stream
+      path: '%kernel.logs_dir%/%kernel.environment%.log'
+      level: debug
+      channels: ['!event']
+    console:
+      type: console
+      process_prs: true
+      channels: ['!event', '!doctrine', '!console']
+
+when@test:
+  framework:
+    test: true
+    session:
+      storage_factory_id: session.storage.factory.mock_file

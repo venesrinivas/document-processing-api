@@ -1,0 +1,42 @@
+# Application Configuration
+
+# Application name and version
+parameters:
+  app.name: 'Document Management System'
+  app.version: '1.0.0'
+  app.environment: '%env(APP_ENV)%'
+  app.debug: '%env(APP_DEBUG)%'
+
+  # File upload configuration
+  app.upload_dir: '%kernel.project_dir%/uploads'
+  app.max_file_size: 52428800  # 50MB in bytes
+  app.allowed_mime_types:
+    - 'application/pdf'
+    - 'image/jpeg'
+    - 'image/png'
+
+  # Database configuration
+  database_url: '%env(resolve:DATABASE_URL)%'
+
+  # Session configuration
+  session_timeout: 3600  # 1 hour
+
+# Service configuration
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  # Upload configuration service
+  upload_config:
+    class: stdClass
+    factory: ['@App\Service\FileStorageService', 'getStorageDirectory']
+
+when@dev:
+  parameters:
+    app.debug: true
+
+when@prod:
+  parameters:
+    app.debug: false
+    session_timeout: 7200  # 2 hours in production

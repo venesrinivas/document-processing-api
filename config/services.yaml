@@ -1,0 +1,58 @@
+# Service Configuration for Dependency Injection
+
+services:
+  # Default configuration for all services in the application
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  # Register all classes in src/ as services
+  App\:
+    resource: '../src/'
+    exclude:
+      - '../src/DTO/'
+      - '../src/Entity/'
+      - '../src/Enum/'
+
+  # File Storage Service
+  App\Service\FileStorageService:
+    arguments:
+      $projectDir: '%kernel.project_dir%'
+
+  # Document Repository (manually registered in-memory implementation)
+  App\Repository\DocumentRepository:
+    public: true
+    shared: true
+
+  # Document Service
+  App\Service\DocumentService:
+    arguments:
+      $documentRepository: '@App\Repository\DocumentRepository'
+      $fileStorageService: '@App\Service\FileStorageService'
+      $documentProcessor: '@App\Service\DocumentProcessor'
+
+  # Document Processor
+  App\Service\DocumentProcessor:
+    public: true
+
+  # Controllers
+  App\Controller\Api\DocumentController:
+    arguments:
+      $documentService: '@App\Service\DocumentService'
+    public: true
+    tags:
+      - 'controller.service_arguments'
+
+  # Event Subscribers
+  App\EventSubscriber\ExceptionSubscriber:
+    tags:
+      - 'kernel.event_subscriber'
+
+  # Message Handlers
+  App\MessageHandler\ProcessDocumentHandler:
+    arguments:
+      $documentRepository: '@App\Repository\DocumentRepository'
+      $documentProcessor: '@App\Service\DocumentProcessor'
+    tags:
+      - 'messenger.message_handler'

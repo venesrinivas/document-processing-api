@@ -1,0 +1,25 @@
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> PHPUnit ###
+/phpunit.xml
+/.phpunit.result.cache
+###< PHPUnit ###
+
+###> Uploads ###
+/uploads/*
+!/uploads/.gitkeep
+###< Uploads ###
+
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

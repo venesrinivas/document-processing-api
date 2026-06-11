@@ -1,0 +1,207 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}View Document - {{ document.originalName }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>📄 {{ document.originalName }}</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="/documents" class="btn btn-secondary">← Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Document Details -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Document Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Filename:</label>
+                        <p>{{ document.filename }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Original Name:</label>
+                        <p>{{ document.originalName }}</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">File Type:</label>
+                        <p><span class="badge bg-info">{{ document.mimeType }}</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">File Size:</label>
+                        <p>{{ (document.fileSize / 1024)|round(2) }} KB</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Status:</label>
+                        <p>
+                            {% if document.status == 'pending' %}
+                                <span class="badge bg-warning">⏳ Pending</span>
+                            {% elseif document.status == 'processing' %}
+                                <span class="badge bg-primary">⚙️ Processing</span>
+                            {% elseif document.status == 'completed' %}
+                                <span class="badge bg-success">✅ Completed</span>
+                            {% elseif document.status == 'failed' %}
+                                <span class="badge bg-danger">❌ Failed</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Uploaded:</label>
+                        <p>{{ document.uploadedAt|date('M d, Y H:i') }}</p>
+                    </div>
+                </div>
+
+                {% if document.processedAt %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Processed:</label>
+                            <p>{{ document.processedAt|date('M d, Y H:i') }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if document.errorMessage %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Error:</strong> {{ document.errorMessage }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">File Preview</h5>
+            </div>
+            <div class="card-body text-center">
+                {% if document.mimeType starts with 'image/' %}
+                    <img src="/api/documents/{{ document.id }}/download" alt="Document preview" class="img-fluid" style="max-height: 500px;">
+                {% elseif document.mimeType == 'application/pdf' %}
+                    <embed src="/api/documents/{{ document.id }}/download" type="application/pdf" width="100%" height="600px;">
+                {% else %}
+                    <p class="text-muted">Preview not available for this file type</p>
+                    <a href="/api/documents/{{ document.id }}/download" class="btn btn-primary" download>⬇️ Download File</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if document.status == 'uploaded' %}
+                        <button class="btn btn-warning" onclick="processDocument({{ document.id }})">
+                            ⚙️ Start Processing
+                        </button>
+                    {% endif %}
+
+                    <a href="/api/documents/{{ document.id }}/download" class="btn btn-info" download>
+                        ⬇️ Download
+                    </a>
+
+                    <button class="btn btn-danger" onclick="deleteDocument({{ document.id }})">
+                        🗑️ Delete Document
+                    </button>
+
+                    <a href="/documents" class="btn btn-secondary">
+                        ← Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="card mt-3">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-6">ID:</dt>
+                    <dd class="col-sm-6">{{ document.id }}</dd>
+
+                    <dt class="col-sm-6">Status:</dt>
+                    <dd class="col-sm-6">
+                        {% if document.status == 'pending' %}
+                            ⏳ Pending
+                        {% elseif document.status == 'processing' %}
+                            ⚙️ Processing
+                        {% elseif document.status == 'completed' %}
+                            ✅ Completed
+                        {% elseif document.status == 'failed' %}
+                            ❌ Failed
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-6">Path:</dt>
+                    <dd class="col-sm-6"><small>{{ document.filePath }}</small></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function processDocument(documentId) {
+    console.log('processDocument called with ID:', documentId);
+    if (confirm('Start processing this document?')) {
+        console.log('User confirmed, sending fetch request...');
+        fetch(`/api/documents/${documentId}/process`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            console.log('Response received:', response.status);
+            if (response.ok) {
+                console.log('Success! Reloading page...');
+                location.reload();
+            } else {
+                alert('Error processing document: ' + response.status);
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            alert('Error: ' + error);
+        });
+    }
+}
+
+function deleteDocument(documentId) {
+    if (confirm('Are you sure you want to delete this document? This action cannot be undone.')) {
+        fetch(`/api/documents/${documentId}`, {
+            method: 'DELETE'
+        })
+        .then(response => {
+            if (response.ok) {
+                window.location.href = '/documents';
+            } else {
+                alert('Error deleting document');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+}
+</script>
+{% endblock %}

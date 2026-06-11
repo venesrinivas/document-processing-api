@@ -1,0 +1,62 @@
+# Application Routes Configuration
+# Routes for web dashboard and API endpoints
+
+# Web Routes (HTML/Twig)
+app_document_list:
+  path: /documents
+  controller: App\Controller\Api\DocumentController::list
+  methods: [GET]
+  name: app_document_list
+
+app_document_view:
+  path: /documents/{id}
+  controller: App\Controller\Api\DocumentController::view
+  methods: [GET]
+  requirements:
+    id: '\d+'
+  name: app_document_view
+
+app_document_download:
+  path: /api/documents/{id}/download
+  controller: App\Controller\Api\DocumentController::download
+  methods: [GET]
+  requirements:
+    id: '\d+'
+  name: app_document_download
+
+# API Routes (JSON)
+api_documents_upload:
+  path: /api/documents/upload
+  controller: App\Controller\Api\DocumentController::uploadApi
+  methods: [POST]
+  name: api_documents_upload
+
+api_documents_search:
+  path: /api/documents
+  controller: App\Controller\Api\DocumentController::searchApi
+  methods: [GET]
+  name: api_documents_search
+
+api_documents_get:
+  path: /api/documents/{id}
+  controller: App\Controller\Api\DocumentController::getApi
+  methods: [GET]
+  requirements:
+    id: '\d+'
+  name: api_documents_get
+
+api_documents_process:
+  path: /api/documents/{id}/process
+  controller: App\Controller\Api\DocumentController::processApi
+  methods: [POST]
+  requirements:
+    id: '\d+'
+  name: api_documents_process
+
+api_documents_delete:
+  path: /api/documents/{id}
+  controller: App\Controller\Api\DocumentController::deleteApi
+  methods: [DELETE]
+  requirements:
+    id: '\d+'
+  name: api_documents_delete

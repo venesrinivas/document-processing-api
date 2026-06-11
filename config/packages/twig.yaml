@@ -1,0 +1,26 @@
+# Twig Configuration
+
+twig:
+  default_path: '%kernel.project_dir%/templates'
+  debug: '%kernel.debug%'
+  strict_variables: '%kernel.debug%'
+
+  # Global variables
+  globals:
+    app_name: 'Document Management System'
+    app_version: '1.0.0'
+
+  # Twig paths
+  paths:
+    '%kernel.project_dir%/templates': null
+    '%kernel.project_dir%/templates/document': document
+
+when@dev:
+  twig:
+    debug: true
+    strict_variables: true
+
+when@prod:
+  twig:
+    debug: false
+    strict_variables: false
